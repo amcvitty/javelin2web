@@ -37,16 +37,56 @@ The whole namespace tree is publicly read/write by default, and works much like 
 
 SourceDB is a DartDB where all the objects are python source code .py or notebooks .ipynb . Developers will load files in our interactive Jupyter environment and save them back to the database.
 
+The database exists in DartDB and is called sourcedb there. It has a prod subdb already.
+
 # DartDB Web
 
-DartDB Web is a web UI for DartDB that allows people to browse the SourceDB database as a tree.
+DartDB Web is a web UI for DartDB that allows people to browse a database as a tree, and inspect the objects in it.
 
 ## Technology choices:
 
-- React for front end, implemented as a SPA. Not NextJS.
-- Tailwind
-- Extremely lightweight node server if any server side routing required.
+- React for front end, implemented as a SPA with Vite. Not NextJS.
+- Tailwind for CSS
+- Extremely lightweight node server if any server side routing required. No state server side.
 
 ## User experience
 
-Home screen establishes a JWT for DartDB, then displays the top-level directories in the sourceDB.
+Home Page layout - Subdb selector at the top - default to "prod". Then underneath, a directory style listing table showing file or directory name, directories first then files sorted by filename.
+
+There is a "path" query param, which defaults to "" i.e. the root directory. When the path changes, we'll useEffect to fetch contents of a new directory.
+
+There is a "Back" button to go back (use browser history) and a "Up" button to go up a directory.
+
+Directories are shown with a folder icon and files with a document icon.
+
+### Initial Load
+
+1. `GET /databases` → find `sourcedb`
+2. `GET /databases/sourcedb/subdbs` → populate subdb selector with prod, but allow overriding
+3. `GET /databases/sourcedb/keys?subdb=prod` → build file tree
+
+### When User Clicks a Directory
+
+1. Update path query param to the new path and fetch new content
+
+### When User Clicks File
+
+1. `GET /databases/sourcedb/objects/{path}?subdbs={selected_subdbs}` → display content
+2. Show metadata: version, created_by, valid_from, which subdb it came from
+
+### When User Switches Branch
+
+1. Update subdb selection
+2. `GET /databases/sourcedb/keys?subdb={new_subdb}` → refresh tree
+3. Re-fetch current file if one is open
+
+### When User Saves
+
+1. `PUT /databases/sourcedb/objects/{path}` with `{"value": {"content": "..."}, "subdb": "{target_subdb}"}`
+2. Refresh file content to show new version number
+
+### When User Views History
+
+1. `GET /databases/sourcedb/objects/{path}/history`
+2. Display timeline of versions
+3. Clicking a version: `GET /databases/sourcedb/objects/{path}?as_of={valid_from}`

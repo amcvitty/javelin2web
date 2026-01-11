@@ -8,9 +8,7 @@
   "paths": {
     "/users": {
       "get": {
-        "tags": [
-          "users"
-        ],
+        "tags": ["users"],
         "summary": "List Users",
         "description": "List all users.",
         "operationId": "list_users_users_get",
@@ -34,9 +32,7 @@
     },
     "/users/{username}": {
       "get": {
-        "tags": [
-          "users"
-        ],
+        "tags": ["users"],
         "summary": "Get User",
         "description": "Get a user by username.",
         "operationId": "get_user_users__username__get",
@@ -77,9 +73,7 @@
     },
     "/groups": {
       "get": {
-        "tags": [
-          "users"
-        ],
+        "tags": ["users"],
         "summary": "List Groups",
         "description": "List all groups.",
         "operationId": "list_groups_groups_get",
@@ -103,9 +97,7 @@
     },
     "/groups/{group_name}": {
       "get": {
-        "tags": [
-          "users"
-        ],
+        "tags": ["users"],
         "summary": "Get Group",
         "description": "Get a group by name.",
         "operationId": "get_group_groups__group_name__get",
@@ -146,9 +138,7 @@
     },
     "/databases": {
       "get": {
-        "tags": [
-          "databases"
-        ],
+        "tags": ["databases"],
         "summary": "List Databases",
         "description": "List all databases.",
         "operationId": "list_databases_databases_get",
@@ -170,9 +160,7 @@
         }
       },
       "post": {
-        "tags": [
-          "databases"
-        ],
+        "tags": ["databases"],
         "summary": "Create Database",
         "description": "Create a new database with default 'prod' subdb.",
         "operationId": "create_database_databases_post",
@@ -217,9 +205,7 @@
     },
     "/databases/{db_name}": {
       "get": {
-        "tags": [
-          "databases"
-        ],
+        "tags": ["databases"],
         "summary": "Get Database",
         "description": "Get a database by name.",
         "operationId": "get_database_databases__db_name__get",
@@ -258,9 +244,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "databases"
-        ],
+        "tags": ["databases"],
         "summary": "Delete Database",
         "description": "Delete a database and all its subdbs and objects.",
         "operationId": "delete_database_databases__db_name__delete",
@@ -299,9 +283,7 @@
     },
     "/databases/{db_name}/subdbs": {
       "get": {
-        "tags": [
-          "databases"
-        ],
+        "tags": ["databases"],
         "summary": "List Subdbs",
         "description": "List all subdbs in a database.",
         "operationId": "list_subdbs_databases__db_name__subdbs_get",
@@ -344,9 +326,7 @@
         }
       },
       "post": {
-        "tags": [
-          "databases"
-        ],
+        "tags": ["databases"],
         "summary": "Create Subdb",
         "description": "Create a new subdb in a database.",
         "operationId": "create_subdb_databases__db_name__subdbs_post",
@@ -402,9 +382,7 @@
     },
     "/databases/{db_name}/subdbs/{subdb_name}": {
       "delete": {
-        "tags": [
-          "databases"
-        ],
+        "tags": ["databases"],
         "summary": "Delete Subdb",
         "description": "Delete a subdb.",
         "operationId": "delete_subdb_databases__db_name__subdbs__subdb_name__delete",
@@ -452,9 +430,7 @@
     },
     "/databases/{db_name}/keys": {
       "get": {
-        "tags": [
-          "objects"
-        ],
+        "tags": ["objects"],
         "summary": "List Keys",
         "description": "List keys in a database.\n\nOptionally filter by subdb, prefix, and/or time.",
         "operationId": "list_keys_databases__db_name__keys_get",
@@ -550,9 +526,7 @@
     },
     "/databases/{db_name}/objects/{path}/history": {
       "get": {
-        "tags": [
-          "objects"
-        ],
+        "tags": ["objects"],
         "summary": "Get Object History",
         "description": "Get version history for an object.",
         "operationId": "get_object_history_databases__db_name__objects__path__history_get",
@@ -620,9 +594,7 @@
     },
     "/databases/{db_name}/objects/{path}": {
       "get": {
-        "tags": [
-          "objects"
-        ],
+        "tags": ["objects"],
         "summary": "Get Object",
         "description": "Get an object by path.\n\nSearches through the specified subdbs in order, returning the first match.\nSupports time-travel queries via the as_of parameter.",
         "operationId": "get_object_databases__db_name__objects__path__get",
@@ -701,9 +673,7 @@
         }
       },
       "put": {
-        "tags": [
-          "objects"
-        ],
+        "tags": ["objects"],
         "summary": "Put Object",
         "description": "Create or update an object.\n\nIf the object already exists, a new version is created and the old\nversion's valid_to is set to now (temporal versioning).",
         "operationId": "put_object_databases__db_name__objects__path__put",
@@ -766,9 +736,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "objects"
-        ],
+        "tags": ["objects"],
         "summary": "Delete Object",
         "description": "Soft-delete an object by setting its valid_to to now.",
         "operationId": "delete_object_databases__db_name__objects__path__delete",
@@ -828,9 +796,7 @@
     },
     "/databases/{db_name}/permissions": {
       "get": {
-        "tags": [
-          "permissions"
-        ],
+        "tags": ["permissions"],
         "summary": "List Permissions",
         "description": "List all permissions for a database.",
         "operationId": "list_permissions_databases__db_name__permissions_get",
@@ -891,9 +857,7 @@
         }
       },
       "put": {
-        "tags": [
-          "permissions"
-        ],
+        "tags": ["permissions"],
         "summary": "Set Permission",
         "description": "Set or update a permission record.",
         "operationId": "set_permission_databases__db_name__permissions_put",
@@ -949,9 +913,7 @@
     },
     "/databases/{db_name}/permissions/{group_name}": {
       "delete": {
-        "tags": [
-          "permissions"
-        ],
+        "tags": ["permissions"],
         "summary": "Delete Permission Root",
         "description": "Delete a permission record for root subtree.",
         "operationId": "delete_permission_root_databases__db_name__permissions__group_name__delete",
@@ -999,9 +961,7 @@
     },
     "/databases/{db_name}/permissions/{group_name}/{subtree}": {
       "delete": {
-        "tags": [
-          "permissions"
-        ],
+        "tags": ["permissions"],
         "summary": "Delete Permission",
         "description": "Delete a permission record for a specific subtree.",
         "operationId": "delete_permission_databases__db_name__permissions__group_name___subtree__delete",
@@ -1058,9 +1018,7 @@
     },
     "/databases/{db_name}/permissions/check/{path}": {
       "get": {
-        "tags": [
-          "permissions"
-        ],
+        "tags": ["permissions"],
         "summary": "Check Permission",
         "description": "Check effective permissions for a user on a path.",
         "operationId": "check_permission_databases__db_name__permissions_check__path__get",
@@ -1143,9 +1101,7 @@
           }
         },
         "type": "object",
-        "required": [
-          "name"
-        ],
+        "required": ["name"],
         "title": "DatabaseCreate",
         "description": "Request schema for creating a database."
       },
@@ -1173,12 +1129,7 @@
           }
         },
         "type": "object",
-        "required": [
-          "name",
-          "subdbs",
-          "created_at",
-          "created_by"
-        ],
+        "required": ["name", "subdbs", "created_at", "created_by"],
         "title": "DatabaseResponse",
         "description": "Response schema for a database."
       },
@@ -1205,12 +1156,7 @@
           }
         },
         "type": "object",
-        "required": [
-          "path",
-          "can_read",
-          "can_write",
-          "evaluated_permissions"
-        ],
+        "required": ["path", "can_read", "can_write", "evaluated_permissions"],
         "title": "EffectivePermissionResponse",
         "description": "Response for effective permission on a path."
       },
@@ -1233,11 +1179,7 @@
           }
         },
         "type": "object",
-        "required": [
-          "group_name",
-          "description",
-          "members"
-        ],
+        "required": ["group_name", "description", "members"],
         "title": "GroupResponse",
         "description": "Response schema for a group."
       },
@@ -1276,9 +1218,7 @@
           }
         },
         "type": "object",
-        "required": [
-          "keys"
-        ],
+        "required": ["keys"],
         "title": "KeyListResponse",
         "description": "Response schema for listing keys."
       },
@@ -1297,10 +1237,7 @@
           }
         },
         "type": "object",
-        "required": [
-          "path",
-          "versions"
-        ],
+        "required": ["path", "versions"],
         "title": "ObjectHistoryResponse",
         "description": "Response schema for object version history."
       },
@@ -1365,9 +1302,7 @@
           }
         },
         "type": "object",
-        "required": [
-          "value"
-        ],
+        "required": ["value"],
         "title": "ObjectWrite",
         "description": "Request schema for creating/updating an object."
       },
@@ -1414,14 +1349,7 @@
           }
         },
         "type": "object",
-        "required": [
-          "group_name",
-          "subtree",
-          "can_read",
-          "can_write",
-          "created_at",
-          "created_by"
-        ],
+        "required": ["group_name", "subtree", "can_read", "can_write", "created_at", "created_by"],
         "title": "PermissionResponse",
         "description": "Response schema for a permission."
       },
@@ -1462,9 +1390,7 @@
           }
         },
         "type": "object",
-        "required": [
-          "group_name"
-        ],
+        "required": ["group_name"],
         "title": "PermissionSet",
         "description": "Request schema for setting a permission."
       },
@@ -1483,9 +1409,7 @@
           }
         },
         "type": "object",
-        "required": [
-          "name"
-        ],
+        "required": ["name"],
         "title": "SubDBCreate",
         "description": "Request schema for creating a subdb."
       },
@@ -1506,11 +1430,7 @@
           }
         },
         "type": "object",
-        "required": [
-          "name",
-          "is_default",
-          "created_at"
-        ],
+        "required": ["name", "is_default", "created_at"],
         "title": "SubDBResponse",
         "description": "Response schema for a subdb."
       },
@@ -1529,10 +1449,7 @@
           }
         },
         "type": "object",
-        "required": [
-          "username",
-          "groups"
-        ],
+        "required": ["username", "groups"],
         "title": "UserResponse",
         "description": "Response schema for a user."
       },
@@ -1562,11 +1479,7 @@
           }
         },
         "type": "object",
-        "required": [
-          "loc",
-          "msg",
-          "type"
-        ],
+        "required": ["loc", "msg", "type"],
         "title": "ValidationError"
       }
     },

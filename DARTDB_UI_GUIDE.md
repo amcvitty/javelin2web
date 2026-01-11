@@ -4,7 +4,7 @@ This document describes the DartDB REST API and how to build a UI for browsing S
 
 ## OpenAPI Spec
 
-The full OpenAPI specification is available at `openapi.json` in this directory
+The full OpenAPI specification is available at `openapi.json` in this directory, or from a running server at `/openapi.json`.
 
 ---
 
@@ -223,10 +223,21 @@ PUT /databases/sourcedb/objects/new/file.py
 There are no real directories - they're implicit. To list contents of `rates/pricing/`:
 
 ```
-GET /databases/sourcedb/keys?prefix=rates/pricing/
+GET /databases/sourcedb/keys?prefix=rates/pricing/&children=true
 ```
 
-Filter the results to show only immediate children (split by `/`, take next segment).
+The `children=true` parameter returns only immediate children of the prefix, with directories indicated by a trailing `/`:
+
+```json
+{
+  "keys": [
+    "rates/pricing/config.json",
+    "rates/pricing/2024/",
+    "rates/pricing/2025/"
+  ],
+  "prefix": "rates/pricing/"
+}
+```
 
 ---
 
@@ -264,33 +275,3 @@ When working with SourceDB specifically:
 Error responses have format: `{"detail": "Error message"}`
 
 ---
-
-## Example: Building a Code Browser UI
-
-### Initial Load
-
-1. `GET /databases` → find `sourcedb`
-2. `GET /databases/sourcedb/subdbs` → populate branch selector
-3. `GET /databases/sourcedb/keys?subdb=prod` → build file tree
-
-### When User Clicks File
-
-1. `GET /databases/sourcedb/objects/{path}?subdbs={selected_subdbs}` → display content
-2. Show metadata: version, created_by, valid_from, which subdb it came from
-
-### When User Switches Branch
-
-1. Update subdb selection
-2. `GET /databases/sourcedb/keys?subdb={new_subdb}` → refresh tree
-3. Re-fetch current file if one is open
-
-### When User Saves
-
-1. `PUT /databases/sourcedb/objects/{path}` with `{"value": {"content": "..."}, "subdb": "{target_subdb}"}`
-2. Refresh file content to show new version number
-
-### When User Views History
-
-1. `GET /databases/sourcedb/objects/{path}/history`
-2. Display timeline of versions
-3. Clicking a version: `GET /databases/sourcedb/objects/{path}?as_of={valid_from}`
