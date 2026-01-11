@@ -1,32 +1,119 @@
-import { useState } from 'react'
-import viteLogo from '/vite.svg'
-import reactLogo from './assets/react.svg'
-import './App.css'
+import { useCallback, useEffect, useState } from 'react'
+import { DirectoryBrowser } from './components/DirectoryBrowser'
+import { FileViewer } from './components/FileViewer'
+import { Layout } from './components/Layout'
+import { SubdbSelector } from './components/SubdbSelector'
+import { useKeys, useObject, useSubdbs } from './hooks'
+import { getParentPath, isDirectoryPath } from './utils/paths'
+
+function getPathFromUrl(): string {
+  return new URLSearchParams(window.location.search).get('path') || ''
+}
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [path, setPath] = useState(getPathFromUrl)
+  const [selectedSubdb, setSelectedSubdb] = useState('prod')
+
+  // Fetch subdbs
+  const { subdbs, isLoading: subdbsLoading, error: subdbsError } = useSubdbs()
+
+  // Fetch directory contents
+  const directoryPath = isDirectoryPath(path) || path === '' ? path : ''
+  const {
+    entries,
+    isLoading: keysLoading,
+    error: keysError,
+  } = useKeys(selectedSubdb, directoryPath)
+
+  // Fetch file content if viewing a file
+  const filePath = path && !isDirectoryPath(path) ? path : null
+  const { file, isLoading: fileLoading, error: fileError } = useObject(filePath, [selectedSubdb])
+
+  // URL navigation
+  const navigate = useCallback((newPath: string) => {
+    const url = new URL(window.location.href)
+    if (newPath) {
+      url.searchParams.set('path', newPath)
+    } else {
+      url.searchParams.delete('path')
+    }
+    window.history.pushState({}, '', url)
+    setPath(newPath)
+  }, [])
+
+  // Handle browser back/forward
+  useEffect(() => {
+    const handlePopState = () => {
+      setPath(getPathFromUrl())
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  // Navigation handlers
+  const handleBack = useCallback(() => {
+    window.history.back()
+  }, [])
+
+  const handleUp = useCallback(() => {
+    const parentPath = getParentPath(path)
+    navigate(parentPath)
+  }, [path, navigate])
+
+  const handleNavigate = useCallback(
+    (newPath: string) => {
+      navigate(newPath)
+    },
+    [navigate],
+  )
+
+  const handleCloseFile = useCallback(() => {
+    const parentPath = getParentPath(path)
+    navigate(parentPath)
+  }, [path, navigate])
+
+  const handleSubdbChange = useCallback((subdb: string) => {
+    setSelectedSubdb(subdb)
+  }, [])
+
+  // Determine if viewing file or directory
+  const isViewingFile = filePath !== null
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank" rel="noopener">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank" rel="noopener">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button type="button" onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">Click on the Vite and React logos to learn more</p>
-    </>
+    <Layout
+      currentPath={path}
+      onBack={handleBack}
+      onUp={handleUp}
+      header={
+        <SubdbSelector
+          subdbs={subdbs.length > 0 ? subdbs : ['prod']}
+          selected={selectedSubdb}
+          onChange={handleSubdbChange}
+          disabled={subdbsLoading}
+        />
+      }
+    >
+      {subdbsError && (
+        <div style={{ color: 'var(--color-error)' }}>Failed to load subdbs: {subdbsError}</div>
+      )}
+
+      {isViewingFile ? (
+        <FileViewer
+          file={file}
+          isLoading={fileLoading}
+          error={fileError}
+          onClose={handleCloseFile}
+        />
+      ) : (
+        <DirectoryBrowser
+          entries={entries}
+          currentPath={path}
+          onNavigate={handleNavigate}
+          isLoading={keysLoading}
+          error={keysError}
+        />
+      )}
+    </Layout>
   )
 }
 
