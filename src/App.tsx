@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { putObject } from './api/client'
 import { DirectoryBrowser } from './components/DirectoryBrowser'
 import { FileViewer } from './components/FileViewer'
 import { Layout } from './components/Layout'
 import { SubdbSelector } from './components/SubdbSelector'
 import { useKeys, useObject, useSubdbs } from './hooks'
+import { getUserFromJwt } from './utils/jwt'
 import { getParentPath, isDirectoryPath } from './utils/paths'
 
 function getPathFromUrl(): string {
@@ -14,6 +15,9 @@ function getPathFromUrl(): string {
 function App() {
   const [path, setPath] = useState(getPathFromUrl)
   const [selectedSubdb, setSelectedSubdb] = useState('prod')
+
+  // Get current user from JWT
+  const username = useMemo(() => getUserFromJwt(import.meta.env.VITE_JWT), [])
 
   // Fetch subdbs
   const { subdbs, isLoading: subdbsLoading, error: subdbsError } = useSubdbs()
@@ -99,6 +103,7 @@ function App() {
       currentPath={path}
       onBack={handleBack}
       onUp={handleUp}
+      username={username}
       header={
         <SubdbSelector
           subdbs={subdbs.length > 0 ? subdbs : ['prod']}

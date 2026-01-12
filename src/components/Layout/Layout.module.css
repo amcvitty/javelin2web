@@ -64,3 +64,11 @@
   flex: 1;
   padding: var(--spacing-md, 1rem) 0;
 }
+
+.username {
+  font-size: 0.875rem;
+  color: var(--color-text-muted, #8b949e);
+  padding: var(--spacing-xs, 0.25rem) var(--spacing-sm, 0.5rem);
+  background-color: var(--color-bg-secondary, #161b22);
+  border-radius: 4px;
+}

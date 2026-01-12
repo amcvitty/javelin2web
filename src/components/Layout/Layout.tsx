@@ -8,6 +8,7 @@ interface LayoutProps {
   currentPath: string
   onBack: () => void
   onUp: () => void
+  username?: string | null
 }
 
 function Breadcrumb({ path }: { path: string }) {
@@ -32,14 +33,17 @@ function Breadcrumb({ path }: { path: string }) {
   )
 }
 
-export function Layout({ children, header, currentPath, onBack, onUp }: LayoutProps) {
+export function Layout({ children, header, currentPath, onBack, onUp, username }: LayoutProps) {
   return (
     <div className={styles.container}>
       <header className={styles.header}>
         <div className={styles.headerLeft}>
           <h1 className={styles.title}>DartDB</h1>
         </div>
-        <div className={styles.headerRight}>{header}</div>
+        <div className={styles.headerRight}>
+          {header}
+          {username && <span className={styles.username}>{username}</span>}
+        </div>
       </header>
 
       <nav className={styles.nav}>
