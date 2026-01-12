@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { putObject } from './api/client'
 import { DirectoryBrowser } from './components/DirectoryBrowser'
 import { FileViewer } from './components/FileViewer'
 import { Layout } from './components/Layout'
@@ -27,7 +28,12 @@ function App() {
 
   // Fetch file content if viewing a file
   const filePath = path && !isDirectoryPath(path) ? path : null
-  const { file, isLoading: fileLoading, error: fileError } = useObject(filePath, [selectedSubdb])
+  const {
+    file,
+    isLoading: fileLoading,
+    error: fileError,
+    refetch: refetchFile,
+  } = useObject(filePath, [selectedSubdb])
 
   // URL navigation
   const navigate = useCallback((newPath: string) => {
@@ -72,6 +78,15 @@ function App() {
     navigate(parentPath)
   }, [path, navigate])
 
+  const handleSaveFile = useCallback(
+    async (content: string) => {
+      if (!filePath) return
+      await putObject(filePath, { content }, selectedSubdb)
+      refetchFile()
+    },
+    [filePath, selectedSubdb, refetchFile],
+  )
+
   const handleSubdbChange = useCallback((subdb: string) => {
     setSelectedSubdb(subdb)
   }, [])
@@ -103,6 +118,8 @@ function App() {
           isLoading={fileLoading}
           error={fileError}
           onClose={handleCloseFile}
+          onSave={handleSaveFile}
+          canEdit={!!import.meta.env.VITE_JWT}
         />
       ) : (
         <DirectoryBrowser

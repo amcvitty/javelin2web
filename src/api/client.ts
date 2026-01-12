@@ -1,4 +1,4 @@
-import type { KeyListResponse, ObjectResponse, SubDBResponse } from '../types/api'
+import type { KeyListResponse, ObjectResponse, ObjectWrite, SubDBResponse } from '../types/api'
 
 const API_BASE = '/api'
 const DATABASE = 'sourcedb'
@@ -13,13 +13,23 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
+function getAuthToken(): string | undefined {
+  return import.meta.env.VITE_JWT
+}
+
+async function request<T>(path: string, options?: RequestInit, authToken?: string): Promise<T> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(options?.headers as Record<string, string>),
+  }
+
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`
+  }
+
   const response = await fetch(`${API_BASE}${path}`, {
     ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
+    headers,
   })
 
   if (!response.ok) {
@@ -55,5 +65,30 @@ export async function getObject(path: string, subdbs: string[]): Promise<ObjectR
   const params = new URLSearchParams({ subdbs: subdbs.join(',') })
   return request<ObjectResponse>(
     `/databases/${DATABASE}/objects/${encodeURIComponent(path)}?${params}`,
+  )
+}
+
+export async function putObject(
+  path: string,
+  value: unknown,
+  subdb: string,
+): Promise<ObjectResponse> {
+  const token = getAuthToken()
+  if (!token) {
+    throw new ApiError('Authentication required. Set VITE_JWT environment variable.', 401)
+  }
+
+  const body: ObjectWrite = {
+    value,
+    subdb,
+  }
+
+  return request<ObjectResponse>(
+    `/databases/${DATABASE}/objects/${encodeURIComponent(path)}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    },
+    token,
   )
 }

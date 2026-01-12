@@ -25,6 +25,12 @@ export interface ObjectValue {
   content: string
 }
 
+export interface ObjectWrite {
+  value: unknown
+  subdb?: string
+  content_type?: string
+}
+
 export interface ObjectHistoryResponse {
   path: string
   versions: ObjectResponse[]
