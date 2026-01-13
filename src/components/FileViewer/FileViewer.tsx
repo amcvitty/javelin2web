@@ -14,6 +14,8 @@ interface FileViewerProps {
   isEditing?: boolean
   onStartEdit?: () => void
   onCancelEdit?: () => void
+  onShowHistory?: () => void
+  isViewingOldVersion?: boolean
 }
 
 function formatDate(isoString: string): string {
@@ -41,6 +43,8 @@ export function FileViewer({
   isEditing = false,
   onStartEdit,
   onCancelEdit,
+  onShowHistory,
+  isViewingOldVersion = false,
 }: FileViewerProps) {
   const [editedContent, setEditedContent] = useState('')
   const [isSaving, setIsSaving] = useState(false)
@@ -107,12 +111,25 @@ export function FileViewer({
           Back
         </Button>
         <h2 className={styles.title}>{file.path}</h2>
-        {canEditFile && !isEditing && (
-          <Button variant="primary" size="sm" onClick={onStartEdit}>
-            Edit
-          </Button>
-        )}
+        <div className={styles.headerActions}>
+          {onShowHistory && !isEditing && (
+            <Button variant="ghost" size="sm" onClick={onShowHistory}>
+              History
+            </Button>
+          )}
+          {canEditFile && !isEditing && (
+            <Button variant="primary" size="sm" onClick={onStartEdit}>
+              Edit
+            </Button>
+          )}
+        </div>
       </div>
+
+      {isViewingOldVersion && (
+        <div className={styles.versionWarning}>
+          Viewing version {file.version}. This is a historical version and cannot be edited.
+        </div>
+      )}
 
       <div className={styles.metadata}>
         <div className={styles.metaItem}>

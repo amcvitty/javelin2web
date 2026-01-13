@@ -1,31 +1,43 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { deleteObject, putObject } from './api/client'
 import { DirectoryBrowser } from './components/DirectoryBrowser'
+import { FileHistory } from './components/FileHistory'
 import { FileViewer } from './components/FileViewer'
 import { Layout } from './components/Layout'
 import { SubdbSelector } from './components/SubdbSelector'
-import { useKeys, useObject, useSubdbs } from './hooks'
+import { useKeys, useObject, useObjectHistory, useSubdbs } from './hooks'
 import { getUserFromJwt } from './utils/jwt'
 import { getParentPath, isDirectoryPath } from './utils/paths'
 
 interface UrlState {
   path: string
   edit: boolean
+  version: number | undefined
+  history: boolean
 }
 
 function getUrlState(): UrlState {
   const params = new URLSearchParams(window.location.search)
+  const versionParam = params.get('version')
   return {
     path: params.get('path') || '',
     edit: params.get('edit') === 'true',
+    version: versionParam ? Number.parseInt(versionParam, 10) : undefined,
+    history: params.get('history') === 'true',
   }
+}
+
+interface NavigateOptions {
+  edit?: boolean
+  version?: number
+  history?: boolean
 }
 
 function App() {
   const [urlState, setUrlState] = useState(getUrlState)
   const [selectedSubdb, setSelectedSubdb] = useState('prod')
 
-  const { path, edit: isEditing } = urlState
+  const { path, edit: isEditing, version, history: isViewingHistory } = urlState
 
   // Get current user from JWT
   const username = useMemo(() => getUserFromJwt(import.meta.env.VITE_JWT), [])
@@ -49,23 +61,45 @@ function App() {
     isLoading: fileLoading,
     error: fileError,
     refetch: refetchFile,
-  } = useObject(filePath, [selectedSubdb])
+  } = useObject(filePath, [selectedSubdb], version)
+
+  // Fetch file history
+  const {
+    history: fileHistory,
+    isLoading: historyLoading,
+    error: historyError,
+  } = useObjectHistory(isViewingHistory ? filePath : null, [selectedSubdb])
 
   // URL navigation
-  const navigate = useCallback((newPath: string, edit = false) => {
+  const navigate = useCallback((newPath: string, options: NavigateOptions = {}) => {
     const url = new URL(window.location.href)
     if (newPath) {
       url.searchParams.set('path', newPath)
     } else {
       url.searchParams.delete('path')
     }
-    if (edit) {
+    if (options.edit) {
       url.searchParams.set('edit', 'true')
     } else {
       url.searchParams.delete('edit')
     }
+    if (options.version !== undefined) {
+      url.searchParams.set('version', options.version.toString())
+    } else {
+      url.searchParams.delete('version')
+    }
+    if (options.history) {
+      url.searchParams.set('history', 'true')
+    } else {
+      url.searchParams.delete('history')
+    }
     window.history.pushState({}, '', url)
-    setUrlState({ path: newPath, edit })
+    setUrlState({
+      path: newPath,
+      edit: options.edit || false,
+      version: options.version,
+      history: options.history || false,
+    })
   }, [])
 
   // Handle browser back/forward
@@ -105,20 +139,41 @@ function App() {
       await putObject(filePath, { content }, selectedSubdb)
       refetchFile()
       // Exit edit mode after save
-      navigate(filePath, false)
+      navigate(filePath)
     },
     [filePath, selectedSubdb, refetchFile, navigate],
   )
 
   const handleStartEdit = useCallback(() => {
     if (filePath) {
-      navigate(filePath, true)
+      navigate(filePath, { edit: true })
     }
   }, [filePath, navigate])
 
   const handleCancelEdit = useCallback(() => {
     if (filePath) {
-      navigate(filePath, false)
+      navigate(filePath)
+    }
+  }, [filePath, navigate])
+
+  const handleShowHistory = useCallback(() => {
+    if (filePath) {
+      navigate(filePath, { history: true })
+    }
+  }, [filePath, navigate])
+
+  const handleSelectVersion = useCallback(
+    (selectedVersion: number) => {
+      if (filePath) {
+        navigate(filePath, { version: selectedVersion })
+      }
+    },
+    [filePath, navigate],
+  )
+
+  const handleCloseHistory = useCallback(() => {
+    if (filePath) {
+      navigate(filePath)
     }
   }, [filePath, navigate])
 
@@ -127,16 +182,16 @@ function App() {
   }, [])
 
   const handleEditFromBrowser = useCallback(
-    (filePath: string) => {
-      navigate(filePath, true)
+    (browserFilePath: string) => {
+      navigate(browserFilePath, { edit: true })
     },
     [navigate],
   )
 
   const handleDeleteFromBrowser = useCallback(
-    async (filePath: string) => {
+    async (browserFilePath: string) => {
       try {
-        await deleteObject(filePath, selectedSubdb)
+        await deleteObject(browserFilePath, selectedSubdb)
         refetchKeys()
       } catch (err) {
         alert(err instanceof Error ? err.message : 'Failed to delete')
@@ -148,6 +203,8 @@ function App() {
   // Determine if viewing file or directory
   const isViewingFile = filePath !== null
   const canEdit = !!import.meta.env.VITE_JWT
+  // Only allow editing the latest version (no version param means latest)
+  const canEditCurrentFile = canEdit && version === undefined
 
   return (
     <Layout
@@ -170,17 +227,29 @@ function App() {
       )}
 
       {isViewingFile ? (
-        <FileViewer
-          file={file}
-          isLoading={fileLoading}
-          error={fileError}
-          onClose={handleCloseFile}
-          onSave={handleSaveFile}
-          canEdit={canEdit}
-          isEditing={isEditing}
-          onStartEdit={handleStartEdit}
-          onCancelEdit={handleCancelEdit}
-        />
+        isViewingHistory ? (
+          <FileHistory
+            history={fileHistory}
+            isLoading={historyLoading}
+            error={historyError}
+            onClose={handleCloseHistory}
+            onSelectVersion={handleSelectVersion}
+          />
+        ) : (
+          <FileViewer
+            file={file}
+            isLoading={fileLoading}
+            error={fileError}
+            onClose={handleCloseFile}
+            onSave={handleSaveFile}
+            canEdit={canEditCurrentFile}
+            isEditing={isEditing}
+            onStartEdit={handleStartEdit}
+            onCancelEdit={handleCancelEdit}
+            onShowHistory={handleShowHistory}
+            isViewingOldVersion={version !== undefined}
+          />
+        )
       ) : (
         <DirectoryBrowser
           entries={entries}

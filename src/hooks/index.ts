@@ -1,4 +1,5 @@
 export { useApi } from './useApi'
 export { useKeys } from './useKeys'
 export { useObject } from './useObject'
+export { useObjectHistory } from './useObjectHistory'
 export { useSubdbs } from './useSubdbs'

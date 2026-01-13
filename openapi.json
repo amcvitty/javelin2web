@@ -608,7 +608,7 @@
       "get": {
         "tags": ["objects"],
         "summary": "Get Object",
-        "description": "Get an object by path.\n\nSearches through the specified subdbs in order, returning the first match.\nSupports time-travel queries via the as_of parameter.",
+        "description": "Get an object by path.\n\nSearches through the specified subdbs in order, returning the first match.\nSupports time-travel queries via the as_of parameter, or specific version retrieval.\nNote: version and as_of are mutually exclusive.",
         "operationId": "get_object_databases__db_name__objects__path__get",
         "parameters": [
           {
@@ -659,6 +659,24 @@
               "title": "As Of"
             },
             "description": "Time-travel: get object as of this time"
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Get a specific version number",
+              "title": "Version"
+            },
+            "description": "Get a specific version number"
           }
         ],
         "responses": {
@@ -1444,14 +1462,7 @@
           }
         },
         "type": "object",
-        "required": [
-          "group_name",
-          "subtree",
-          "can_read",
-          "can_write",
-          "created_at",
-          "created_by"
-        ],
+        "required": ["group_name", "subtree", "can_read", "can_write", "created_at", "created_by"],
         "title": "PermissionResponse",
         "description": "Response schema for a permission."
       },

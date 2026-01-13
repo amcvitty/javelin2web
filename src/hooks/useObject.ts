@@ -9,11 +9,15 @@ interface UseObjectResult {
   refetch: () => void
 }
 
-export function useObject(path: string | null, subdbs: string[]): UseObjectResult {
+export function useObject(
+  path: string | null,
+  subdbs: string[],
+  version?: number,
+): UseObjectResult {
   const { data, isLoading, error, refetch } = useApi<ObjectResponse | null>(async () => {
     if (!path) return null
-    return getObject(path, subdbs)
-  }, [path, subdbs.join(',')])
+    return getObject(path, subdbs, version)
+  }, [path, subdbs.join(','), version])
 
   return {
     file: data,

@@ -1,4 +1,10 @@
-import type { KeyListResponse, ObjectResponse, ObjectWrite, SubDBResponse } from '../types/api'
+import type {
+  KeyListResponse,
+  ObjectHistoryResponse,
+  ObjectResponse,
+  ObjectWrite,
+  SubDBResponse,
+} from '../types/api'
 
 const API_BASE = '/api'
 const DATABASE = 'sourcedb'
@@ -61,10 +67,27 @@ export async function getKeys(subdb: string, prefix?: string): Promise<KeyListRe
   return request<KeyListResponse>(`/databases/${DATABASE}/keys?${params}`)
 }
 
-export async function getObject(path: string, subdbs: string[]): Promise<ObjectResponse> {
+export async function getObject(
+  path: string,
+  subdbs: string[],
+  version?: number,
+): Promise<ObjectResponse> {
   const params = new URLSearchParams({ subdbs: subdbs.join(',') })
+  if (version !== undefined) {
+    params.set('version', version.toString())
+  }
   return request<ObjectResponse>(
     `/databases/${DATABASE}/objects/${encodeURIComponent(path)}?${params}`,
+  )
+}
+
+export async function getObjectHistory(
+  path: string,
+  subdbs: string[],
+): Promise<ObjectHistoryResponse> {
+  const params = new URLSearchParams({ subdbs: subdbs.join(',') })
+  return request<ObjectHistoryResponse>(
+    `/databases/${DATABASE}/objects/${encodeURIComponent(path)}/history?${params}`,
   )
 }
 
