@@ -50,6 +50,8 @@ export function DirectoryBrowser({
         <thead>
           <tr>
             <th className={styles.header}>Name</th>
+            <th className={styles.headerSize}>Size</th>
+            <th className={styles.headerDate}>Modified</th>
             {canEdit && <th className={styles.headerActions}>Actions</th>}
           </tr>
         </thead>

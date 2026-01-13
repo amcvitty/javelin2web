@@ -12,6 +12,7 @@ describe('FileViewer', () => {
     content_type: 'application/json',
     valid_from: '2024-01-15T10:30:00Z',
     created_by: 'alice',
+    size: 32,
   }
 
   it('renders file content', () => {

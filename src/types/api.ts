@@ -6,8 +6,19 @@ export interface SubDBResponse {
   created_at: string
 }
 
+export interface KeyInfo {
+  path: string
+  is_directory: boolean
+  size: number
+  content_type: string | null
+  version: number | null
+  valid_from: string | null
+  created_by: string | null
+  subdb: string | null
+}
+
 export interface KeyListResponse {
-  keys: string[]
+  keys: KeyInfo[]
   prefix: string | null
 }
 
@@ -19,6 +30,7 @@ export interface ObjectResponse {
   content_type: string
   valid_from: string
   created_by: string
+  size: number
 }
 
 export interface ObjectValue {
@@ -59,4 +71,6 @@ export interface DirectoryEntry {
   name: string
   path: string
   isDirectory: boolean
+  size?: number
+  validFrom?: string | null
 }

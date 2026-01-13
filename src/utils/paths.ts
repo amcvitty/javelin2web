@@ -1,4 +1,4 @@
-import type { DirectoryEntry } from '../types/api'
+import type { DirectoryEntry, KeyInfo } from '../types/api'
 
 /**
  * Get the parent directory of a path.
@@ -45,13 +45,13 @@ export function isDirectoryPath(path: string): boolean {
 }
 
 /**
- * Extract immediate children from a flat list of keys.
+ * Extract immediate children from a flat list of keys with metadata.
  *
- * Given prefix "rates/" and keys ["rates/a.py", "rates/b/c.py", "rates/b/d.py"]:
- * Returns: [{name: "a.py", path: "rates/a.py", isDirectory: false},
+ * Given prefix "rates/" and keys [{path: "rates/a.py", ...}, {path: "rates/b/c.py", ...}]:
+ * Returns: [{name: "a.py", path: "rates/a.py", isDirectory: false, size: ..., validFrom: ...},
  *           {name: "b", path: "rates/b/", isDirectory: true}]
  */
-export function extractImmediateChildren(keys: string[], prefix: string): DirectoryEntry[] {
+export function extractImmediateChildren(keys: KeyInfo[], prefix: string): DirectoryEntry[] {
   // Normalize prefix to end with / if not empty
   const normalizedPrefix = prefix ? (prefix.endsWith('/') ? prefix : `${prefix}/`) : ''
   const prefixLen = normalizedPrefix.length
@@ -59,7 +59,8 @@ export function extractImmediateChildren(keys: string[], prefix: string): Direct
   const seen = new Set<string>()
   const entries: DirectoryEntry[] = []
 
-  for (const key of keys) {
+  for (const keyInfo of keys) {
+    const key = keyInfo.path
     // Skip keys that don't start with prefix
     if (normalizedPrefix && !key.startsWith(normalizedPrefix)) continue
 
@@ -76,7 +77,9 @@ export function extractImmediateChildren(keys: string[], prefix: string): Direct
         entries.push({
           name: remainder,
           path: key,
-          isDirectory: false,
+          isDirectory: keyInfo.is_directory,
+          size: keyInfo.size,
+          validFrom: keyInfo.valid_from,
         })
       }
     } else {

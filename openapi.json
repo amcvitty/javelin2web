@@ -432,7 +432,7 @@
       "get": {
         "tags": ["objects"],
         "summary": "List Keys",
-        "description": "List keys in a database.\n\nOptionally filter by subdb, prefix, and/or time.",
+        "description": "List keys in a database with metadata.\n\nOptionally filter by subdb, prefix, and/or time.\nWhen children=true, returns only immediate children of the prefix\n(simulating directory listing) with aggregated metadata for directories.",
         "operationId": "list_keys_databases__db_name__keys_get",
         "parameters": [
           {
@@ -479,6 +479,18 @@
               "title": "Prefix"
             },
             "description": "Filter by path prefix"
+          },
+          {
+            "name": "children",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Return only immediate children of prefix",
+              "default": false,
+              "title": "Children"
+            },
+            "description": "Return only immediate children of prefix"
           },
           {
             "name": "as_of",
@@ -1196,11 +1208,89 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "KeyInfo": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "is_directory": {
+            "type": "boolean",
+            "title": "Is Directory",
+            "default": false
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size",
+            "default": 0
+          },
+          "content_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "subdb": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subdb"
+          }
+        },
+        "type": "object",
+        "required": ["path"],
+        "title": "KeyInfo",
+        "description": "Metadata for a key (file or directory)."
+      },
       "KeyListResponse": {
         "properties": {
           "keys": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/KeyInfo"
             },
             "type": "array",
             "title": "Keys"
@@ -1270,6 +1360,10 @@
           "created_by": {
             "type": "string",
             "title": "Created By"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
           }
         },
         "type": "object",
@@ -1280,7 +1374,8 @@
           "version",
           "content_type",
           "valid_from",
-          "created_by"
+          "created_by",
+          "size"
         ],
         "title": "ObjectResponse",
         "description": "Response schema for an object."
@@ -1349,7 +1444,14 @@
           }
         },
         "type": "object",
-        "required": ["group_name", "subtree", "can_read", "can_write", "created_at", "created_by"],
+        "required": [
+          "group_name",
+          "subtree",
+          "can_read",
+          "can_write",
+          "created_at",
+          "created_by"
+        ],
         "title": "PermissionResponse",
         "description": "Response schema for a permission."
       },

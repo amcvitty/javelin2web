@@ -11,6 +11,23 @@ interface DirectoryEntryProps {
   canEdit?: boolean
 }
 
+function formatSize(bytes: number | undefined): string {
+  if (bytes === undefined || bytes === 0) return '-'
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+function formatDate(isoString: string | null | undefined): string {
+  if (!isoString) return '-'
+  const date = new Date(isoString)
+  return date.toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+}
+
 export function DirectoryEntry({
   entry,
   onClick,
@@ -40,6 +57,8 @@ export function DirectoryEntry({
           <span className={styles.name}>{entry.name}</span>
         </span>
       </td>
+      <td className={styles.cellSize}>{entry.isDirectory ? '-' : formatSize(entry.size)}</td>
+      <td className={styles.cellDate}>{formatDate(entry.validFrom)}</td>
       {canEdit && (
         <td className={styles.cellActions}>
           {showActions && (
