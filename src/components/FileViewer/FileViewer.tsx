@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ObjectResponse, ObjectValue } from '../../types/api'
 import { Button, Loading } from '../common'
+import { CodeBlock } from './CodeBlock'
 import styles from './FileViewer.module.css'
 
 interface FileViewerProps {
@@ -154,7 +155,7 @@ export function FileViewer({
         </div>
       ) : (
         <div className={styles.content}>
-          <pre className={styles.code}>{content}</pre>
+          <CodeBlock content={content} filename={file.path} />
         </div>
       )}
     </div>

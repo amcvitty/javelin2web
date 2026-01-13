@@ -15,11 +15,13 @@ describe('FileViewer', () => {
   }
 
   it('renders file content', () => {
-    render(<FileViewer file={mockFile} isLoading={false} onClose={vi.fn()} />)
+    const { container } = render(<FileViewer file={mockFile} isLoading={false} onClose={vi.fn()} />)
 
-    // Content is in a <pre> element, so use a matcher that handles whitespace
-    expect(screen.getByText(/def calculate\(\):/)).toBeInTheDocument()
-    expect(screen.getByText(/return 42/)).toBeInTheDocument()
+    // Content is syntax highlighted, so check the code element's text content
+    const codeElement = container.querySelector('code')
+    expect(codeElement?.textContent).toContain('def')
+    expect(codeElement?.textContent).toContain('calculate')
+    expect(codeElement?.textContent).toContain('return 42')
   })
 
   it('renders file metadata', () => {
@@ -60,11 +62,17 @@ describe('FileViewer', () => {
   it('handles non-content value as JSON', () => {
     const fileWithRawValue: ObjectResponse = {
       ...mockFile,
+      path: 'data.txt', // Use .txt to avoid syntax highlighting
       value: { data: [1, 2, 3] },
     }
-    render(<FileViewer file={fileWithRawValue} isLoading={false} onClose={vi.fn()} />)
+    const { container } = render(
+      <FileViewer file={fileWithRawValue} isLoading={false} onClose={vi.fn()} />,
+    )
 
-    expect(screen.getByText(/"data":/)).toBeInTheDocument()
+    // Check the pre element contains JSON output
+    const preElement = container.querySelector('pre')
+    expect(preElement?.textContent).toContain('"data"')
+    expect(preElement?.textContent).toContain('[')
   })
 
   describe('edit mode', () => {
