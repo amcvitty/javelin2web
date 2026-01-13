@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ObjectResponse, ObjectValue } from '../../types/api'
 import { Button, Loading } from '../common'
 import styles from './FileViewer.module.css'
@@ -10,6 +10,9 @@ interface FileViewerProps {
   onClose: () => void
   onSave?: (content: string) => Promise<void>
   canEdit?: boolean
+  isEditing?: boolean
+  onStartEdit?: () => void
+  onCancelEdit?: () => void
 }
 
 function formatDate(isoString: string): string {
@@ -34,11 +37,21 @@ export function FileViewer({
   onClose,
   onSave,
   canEdit = false,
+  isEditing = false,
+  onStartEdit,
+  onCancelEdit,
 }: FileViewerProps) {
-  const [isEditing, setIsEditing] = useState(false)
   const [editedContent, setEditedContent] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+
+  // Initialize edited content when entering edit mode or when file changes
+  useEffect(() => {
+    if (isEditing && file) {
+      setEditedContent(getContent(file))
+      setSaveError(null)
+    }
+  }, [isEditing, file])
 
   if (isLoading) {
     return <Loading message="Loading file..." />
@@ -62,18 +75,12 @@ export function FileViewer({
   }
 
   const content = getContent(file)
-  const canEditFile = canEdit && isTextContent(file) && onSave
-
-  const handleEdit = () => {
-    setEditedContent(content)
-    setSaveError(null)
-    setIsEditing(true)
-  }
+  const canEditFile = canEdit && isTextContent(file) && onSave && onStartEdit
 
   const handleCancel = () => {
-    setIsEditing(false)
     setEditedContent('')
     setSaveError(null)
+    onCancelEdit?.()
   }
 
   const handleSave = async () => {
@@ -84,7 +91,6 @@ export function FileViewer({
 
     try {
       await onSave(editedContent)
-      setIsEditing(false)
       setEditedContent('')
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Failed to save')
@@ -101,7 +107,7 @@ export function FileViewer({
         </Button>
         <h2 className={styles.title}>{file.path}</h2>
         {canEditFile && !isEditing && (
-          <Button variant="primary" size="sm" onClick={handleEdit}>
+          <Button variant="primary" size="sm" onClick={onStartEdit}>
             Edit
           </Button>
         )}

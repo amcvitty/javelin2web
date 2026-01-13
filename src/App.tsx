@@ -8,13 +8,24 @@ import { useKeys, useObject, useSubdbs } from './hooks'
 import { getUserFromJwt } from './utils/jwt'
 import { getParentPath, isDirectoryPath } from './utils/paths'
 
-function getPathFromUrl(): string {
-  return new URLSearchParams(window.location.search).get('path') || ''
+interface UrlState {
+  path: string
+  edit: boolean
+}
+
+function getUrlState(): UrlState {
+  const params = new URLSearchParams(window.location.search)
+  return {
+    path: params.get('path') || '',
+    edit: params.get('edit') === 'true',
+  }
 }
 
 function App() {
-  const [path, setPath] = useState(getPathFromUrl)
+  const [urlState, setUrlState] = useState(getUrlState)
   const [selectedSubdb, setSelectedSubdb] = useState('prod')
+
+  const { path, edit: isEditing } = urlState
 
   // Get current user from JWT
   const username = useMemo(() => getUserFromJwt(import.meta.env.VITE_JWT), [])
@@ -41,21 +52,26 @@ function App() {
   } = useObject(filePath, [selectedSubdb])
 
   // URL navigation
-  const navigate = useCallback((newPath: string) => {
+  const navigate = useCallback((newPath: string, edit = false) => {
     const url = new URL(window.location.href)
     if (newPath) {
       url.searchParams.set('path', newPath)
     } else {
       url.searchParams.delete('path')
     }
+    if (edit) {
+      url.searchParams.set('edit', 'true')
+    } else {
+      url.searchParams.delete('edit')
+    }
     window.history.pushState({}, '', url)
-    setPath(newPath)
+    setUrlState({ path: newPath, edit })
   }, [])
 
   // Handle browser back/forward
   useEffect(() => {
     const handlePopState = () => {
-      setPath(getPathFromUrl())
+      setUrlState(getUrlState())
     }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
@@ -88,9 +104,23 @@ function App() {
       if (!filePath) return
       await putObject(filePath, { content }, selectedSubdb)
       refetchFile()
+      // Exit edit mode after save
+      navigate(filePath, false)
     },
-    [filePath, selectedSubdb, refetchFile],
+    [filePath, selectedSubdb, refetchFile, navigate],
   )
+
+  const handleStartEdit = useCallback(() => {
+    if (filePath) {
+      navigate(filePath, true)
+    }
+  }, [filePath, navigate])
+
+  const handleCancelEdit = useCallback(() => {
+    if (filePath) {
+      navigate(filePath, false)
+    }
+  }, [filePath, navigate])
 
   const handleSubdbChange = useCallback((subdb: string) => {
     setSelectedSubdb(subdb)
@@ -98,7 +128,7 @@ function App() {
 
   const handleEditFromBrowser = useCallback(
     (filePath: string) => {
-      navigate(filePath)
+      navigate(filePath, true)
     },
     [navigate],
   )
@@ -146,6 +176,9 @@ function App() {
           onClose={handleCloseFile}
           onSave={handleSaveFile}
           canEdit={canEdit}
+          isEditing={isEditing}
+          onStartEdit={handleStartEdit}
+          onCancelEdit={handleCancelEdit}
         />
       ) : (
         <DirectoryBrowser

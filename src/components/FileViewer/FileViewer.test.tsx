@@ -69,13 +69,43 @@ describe('FileViewer', () => {
 
   describe('edit mode', () => {
     it('does not show Edit button when canEdit is false', () => {
-      render(<FileViewer file={mockFile} isLoading={false} onClose={vi.fn()} canEdit={false} />)
+      render(
+        <FileViewer
+          file={mockFile}
+          isLoading={false}
+          onClose={vi.fn()}
+          canEdit={false}
+          onStartEdit={vi.fn()}
+        />,
+      )
 
       expect(screen.queryByText('Edit')).not.toBeInTheDocument()
     })
 
     it('does not show Edit button when onSave is not provided', () => {
-      render(<FileViewer file={mockFile} isLoading={false} onClose={vi.fn()} canEdit={true} />)
+      render(
+        <FileViewer
+          file={mockFile}
+          isLoading={false}
+          onClose={vi.fn()}
+          canEdit={true}
+          onStartEdit={vi.fn()}
+        />,
+      )
+
+      expect(screen.queryByText('Edit')).not.toBeInTheDocument()
+    })
+
+    it('does not show Edit button when onStartEdit is not provided', () => {
+      render(
+        <FileViewer
+          file={mockFile}
+          isLoading={false}
+          onClose={vi.fn()}
+          canEdit={true}
+          onSave={vi.fn()}
+        />,
+      )
 
       expect(screen.queryByText('Edit')).not.toBeInTheDocument()
     })
@@ -92,13 +122,14 @@ describe('FileViewer', () => {
           onClose={vi.fn()}
           canEdit={true}
           onSave={vi.fn()}
+          onStartEdit={vi.fn()}
         />,
       )
 
       expect(screen.queryByText('Edit')).not.toBeInTheDocument()
     })
 
-    it('shows Edit button when canEdit is true and onSave is provided for text file', () => {
+    it('shows Edit button when all edit conditions are met', () => {
       render(
         <FileViewer
           file={mockFile}
@@ -106,13 +137,15 @@ describe('FileViewer', () => {
           onClose={vi.fn()}
           canEdit={true}
           onSave={vi.fn()}
+          onStartEdit={vi.fn()}
         />,
       )
 
       expect(screen.getByText('Edit')).toBeInTheDocument()
     })
 
-    it('enters edit mode when Edit button is clicked', () => {
+    it('calls onStartEdit when Edit button is clicked', () => {
+      const onStartEdit = vi.fn()
       render(
         <FileViewer
           file={mockFile}
@@ -120,17 +153,34 @@ describe('FileViewer', () => {
           onClose={vi.fn()}
           canEdit={true}
           onSave={vi.fn()}
+          onStartEdit={onStartEdit}
         />,
       )
 
       fireEvent.click(screen.getByText('Edit'))
+      expect(onStartEdit).toHaveBeenCalled()
+    })
+
+    it('shows edit UI when isEditing is true', () => {
+      render(
+        <FileViewer
+          file={mockFile}
+          isLoading={false}
+          onClose={vi.fn()}
+          canEdit={true}
+          onSave={vi.fn()}
+          onStartEdit={vi.fn()}
+          onCancelEdit={vi.fn()}
+          isEditing={true}
+        />,
+      )
 
       expect(screen.getByLabelText('File content editor')).toBeInTheDocument()
       expect(screen.getByText('Save')).toBeInTheDocument()
       expect(screen.getByText('Cancel')).toBeInTheDocument()
     })
 
-    it('populates textarea with file content', () => {
+    it('populates textarea with file content when isEditing', () => {
       render(
         <FileViewer
           file={mockFile}
@@ -138,16 +188,18 @@ describe('FileViewer', () => {
           onClose={vi.fn()}
           canEdit={true}
           onSave={vi.fn()}
+          onStartEdit={vi.fn()}
+          onCancelEdit={vi.fn()}
+          isEditing={true}
         />,
       )
-
-      fireEvent.click(screen.getByText('Edit'))
 
       const textarea = screen.getByLabelText('File content editor') as HTMLTextAreaElement
       expect(textarea.value).toBe('def calculate():\n    return 42')
     })
 
-    it('cancels edit mode and restores view', () => {
+    it('calls onCancelEdit when Cancel is clicked', () => {
+      const onCancelEdit = vi.fn()
       render(
         <FileViewer
           file={mockFile}
@@ -155,14 +207,14 @@ describe('FileViewer', () => {
           onClose={vi.fn()}
           canEdit={true}
           onSave={vi.fn()}
+          onStartEdit={vi.fn()}
+          onCancelEdit={onCancelEdit}
+          isEditing={true}
         />,
       )
 
-      fireEvent.click(screen.getByText('Edit'))
       fireEvent.click(screen.getByText('Cancel'))
-
-      expect(screen.queryByLabelText('File content editor')).not.toBeInTheDocument()
-      expect(screen.getByText('Edit')).toBeInTheDocument()
+      expect(onCancelEdit).toHaveBeenCalled()
     })
 
     it('calls onSave with edited content when Save is clicked', async () => {
@@ -174,10 +226,11 @@ describe('FileViewer', () => {
           onClose={vi.fn()}
           canEdit={true}
           onSave={onSave}
+          onStartEdit={vi.fn()}
+          onCancelEdit={vi.fn()}
+          isEditing={true}
         />,
       )
-
-      fireEvent.click(screen.getByText('Edit'))
 
       const textarea = screen.getByLabelText('File content editor')
       fireEvent.change(textarea, { target: { value: 'updated content' } })
@@ -186,26 +239,6 @@ describe('FileViewer', () => {
 
       await waitFor(() => {
         expect(onSave).toHaveBeenCalledWith('updated content')
-      })
-    })
-
-    it('exits edit mode after successful save', async () => {
-      const onSave = vi.fn().mockResolvedValue(undefined)
-      render(
-        <FileViewer
-          file={mockFile}
-          isLoading={false}
-          onClose={vi.fn()}
-          canEdit={true}
-          onSave={onSave}
-        />,
-      )
-
-      fireEvent.click(screen.getByText('Edit'))
-      fireEvent.click(screen.getByText('Save'))
-
-      await waitFor(() => {
-        expect(screen.queryByLabelText('File content editor')).not.toBeInTheDocument()
       })
     })
 
@@ -218,34 +251,16 @@ describe('FileViewer', () => {
           onClose={vi.fn()}
           canEdit={true}
           onSave={onSave}
+          onStartEdit={vi.fn()}
+          onCancelEdit={vi.fn()}
+          isEditing={true}
         />,
       )
 
-      fireEvent.click(screen.getByText('Edit'))
       fireEvent.click(screen.getByText('Save'))
 
       await waitFor(() => {
         expect(screen.getByText('Network error')).toBeInTheDocument()
-      })
-    })
-
-    it('stays in edit mode after save failure', async () => {
-      const onSave = vi.fn().mockRejectedValue(new Error('Network error'))
-      render(
-        <FileViewer
-          file={mockFile}
-          isLoading={false}
-          onClose={vi.fn()}
-          canEdit={true}
-          onSave={onSave}
-        />,
-      )
-
-      fireEvent.click(screen.getByText('Edit'))
-      fireEvent.click(screen.getByText('Save'))
-
-      await waitFor(() => {
-        expect(screen.getByLabelText('File content editor')).toBeInTheDocument()
       })
     })
 
@@ -263,10 +278,12 @@ describe('FileViewer', () => {
           onClose={vi.fn()}
           canEdit={true}
           onSave={onSave}
+          onStartEdit={vi.fn()}
+          onCancelEdit={vi.fn()}
+          isEditing={true}
         />,
       )
 
-      fireEvent.click(screen.getByText('Edit'))
       fireEvent.click(screen.getByText('Save'))
 
       expect(screen.getByText('Saving...')).toBeInTheDocument()
@@ -276,6 +293,23 @@ describe('FileViewer', () => {
       await waitFor(() => {
         expect(screen.queryByText('Saving...')).not.toBeInTheDocument()
       })
+    })
+
+    it('does not show Edit button when in edit mode', () => {
+      render(
+        <FileViewer
+          file={mockFile}
+          isLoading={false}
+          onClose={vi.fn()}
+          canEdit={true}
+          onSave={vi.fn()}
+          onStartEdit={vi.fn()}
+          onCancelEdit={vi.fn()}
+          isEditing={true}
+        />,
+      )
+
+      expect(screen.queryByText('Edit')).not.toBeInTheDocument()
     })
   })
 })
