@@ -15,6 +15,7 @@ interface FileViewerProps {
   onStartEdit?: () => void
   onCancelEdit?: () => void
   onShowHistory?: () => void
+  onGoToLatest?: () => void
   isViewingOldVersion?: boolean
 }
 
@@ -44,6 +45,7 @@ export function FileViewer({
   onStartEdit,
   onCancelEdit,
   onShowHistory,
+  onGoToLatest,
   isViewingOldVersion = false,
 }: FileViewerProps) {
   const [editedContent, setEditedContent] = useState('')
@@ -127,7 +129,12 @@ export function FileViewer({
 
       {isViewingOldVersion && (
         <div className={styles.versionWarning}>
-          Viewing version {file.version}. This is a historical version and cannot be edited.
+          Viewing version {file.version}. This is a historical version and cannot be edited.{' '}
+          {onGoToLatest && (
+            <button type="button" className={styles.goToLatestLink} onClick={onGoToLatest}>
+              Go to latest
+            </button>
+          )}
         </div>
       )}
 

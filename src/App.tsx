@@ -177,6 +177,12 @@ function App() {
     }
   }, [filePath, navigate])
 
+  const handleGoToLatest = useCallback(() => {
+    if (filePath) {
+      navigate(filePath)
+    }
+  }, [filePath, navigate])
+
   const handleSubdbChange = useCallback((subdb: string) => {
     setSelectedSubdb(subdb)
   }, [])
@@ -247,6 +253,7 @@ function App() {
             onStartEdit={handleStartEdit}
             onCancelEdit={handleCancelEdit}
             onShowHistory={handleShowHistory}
+            onGoToLatest={handleGoToLatest}
             isViewingOldVersion={version !== undefined}
           />
         )

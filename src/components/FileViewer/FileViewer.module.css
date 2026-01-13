@@ -33,6 +33,20 @@
   border-bottom: 1px solid var(--color-border, #30363d);
 }
 
+.goToLatestLink {
+  background: none;
+  border: none;
+  color: var(--color-primary, #58a6ff);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: inherit;
+  padding: 0;
+}
+
+.goToLatestLink:hover {
+  color: var(--color-primary-hover, #79b8ff);
+}
+
 .metadata {
   display: flex;
   flex-wrap: wrap;
