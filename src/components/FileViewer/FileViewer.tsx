@@ -134,29 +134,29 @@ export function FileViewer({
 
       {saveError && <div className={styles.error}>{saveError}</div>}
 
-      <div className={styles.content}>
-        {isEditing ? (
-          <>
-            <textarea
-              className={styles.textarea}
-              value={editedContent}
-              onChange={(e) => setEditedContent(e.target.value)}
-              disabled={isSaving}
-              aria-label="File content editor"
-            />
-            <div className={styles.actions}>
-              <Button variant="ghost" size="sm" onClick={handleCancel} disabled={isSaving}>
-                Cancel
-              </Button>
-              <Button variant="primary" size="sm" onClick={handleSave} disabled={isSaving}>
-                {isSaving ? 'Saving...' : 'Save'}
-              </Button>
-            </div>
-          </>
-        ) : (
+      {isEditing ? (
+        <div className={styles.editContent}>
+          <textarea
+            className={styles.textarea}
+            value={editedContent}
+            onChange={(e) => setEditedContent(e.target.value)}
+            disabled={isSaving}
+            aria-label="File content editor"
+          />
+          <div className={styles.actions}>
+            <Button variant="ghost" size="sm" onClick={handleCancel} disabled={isSaving}>
+              Cancel
+            </Button>
+            <Button variant="primary" size="sm" onClick={handleSave} disabled={isSaving}>
+              {isSaving ? 'Saving...' : 'Save'}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className={styles.content}>
           <pre className={styles.code}>{content}</pre>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   )
 }
