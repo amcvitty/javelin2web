@@ -92,3 +92,36 @@ export async function putObject(
     token,
   )
 }
+
+export async function deleteObject(path: string, subdb: string): Promise<void> {
+  const token = getAuthToken()
+  if (!token) {
+    throw new ApiError('Authentication required. Set VITE_JWT environment variable.', 401)
+  }
+
+  const params = new URLSearchParams({ subdb })
+
+  const response = await fetch(
+    `${API_BASE}/databases/${DATABASE}/objects/${encodeURIComponent(path)}?${params}`,
+    {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  )
+
+  if (!response.ok) {
+    const errorText = await response.text()
+    let message = `Request failed: ${response.status}`
+    try {
+      const errorJson = JSON.parse(errorText)
+      message = errorJson.detail || message
+    } catch {
+      if (errorText) {
+        message = errorText
+      }
+    }
+    throw new ApiError(message, response.status)
+  }
+}

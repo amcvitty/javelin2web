@@ -18,6 +18,18 @@
   border-bottom: 1px solid var(--color-border, #30363d);
 }
 
+.headerActions {
+  padding: var(--spacing-sm, 0.5rem) var(--spacing-md, 1rem);
+  text-align: right;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted, #8b949e);
+  border-bottom: 1px solid var(--color-border, #30363d);
+  width: 150px;
+}
+
 .row {
   cursor: pointer;
   transition: background-color 0.15s ease;
@@ -53,4 +65,22 @@
   color: var(--color-error, #f85149);
   background-color: var(--color-error-bg, rgba(248, 81, 73, 0.1));
   border-radius: 6px;
+}
+
+.cellActions {
+  padding: var(--spacing-sm, 0.5rem) var(--spacing-md, 1rem);
+  border-bottom: 1px solid var(--color-border, #30363d);
+  text-align: right;
+  width: 150px;
+}
+
+.actions {
+  display: inline-flex;
+  gap: var(--spacing-xs, 0.25rem);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.row:hover .actions {
+  opacity: 1;
 }

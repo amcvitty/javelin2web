@@ -76,4 +76,113 @@ describe('DirectoryBrowser', () => {
 
     expect(screen.getByText('This directory is empty.')).toBeInTheDocument()
   })
+
+  describe('edit and delete actions', () => {
+    it('does not show actions column when canEdit is false', () => {
+      render(
+        <DirectoryBrowser
+          entries={mockEntries}
+          currentPath=""
+          onNavigate={vi.fn()}
+          isLoading={false}
+          canEdit={false}
+        />,
+      )
+
+      expect(screen.queryByText('Actions')).not.toBeInTheDocument()
+    })
+
+    it('shows actions column when canEdit is true', () => {
+      render(
+        <DirectoryBrowser
+          entries={mockEntries}
+          currentPath=""
+          onNavigate={vi.fn()}
+          onEdit={vi.fn()}
+          onDelete={vi.fn()}
+          isLoading={false}
+          canEdit={true}
+        />,
+      )
+
+      expect(screen.getByText('Actions')).toBeInTheDocument()
+    })
+
+    it('shows edit and delete buttons for files when canEdit is true', () => {
+      render(
+        <DirectoryBrowser
+          entries={mockEntries}
+          currentPath=""
+          onNavigate={vi.fn()}
+          onEdit={vi.fn()}
+          onDelete={vi.fn()}
+          isLoading={false}
+          canEdit={true}
+        />,
+      )
+
+      // Should have Edit and Delete buttons for the file entry
+      expect(screen.getByText('Edit')).toBeInTheDocument()
+      expect(screen.getByText('Delete')).toBeInTheDocument()
+    })
+
+    it('calls onEdit when edit button is clicked', () => {
+      const onEdit = vi.fn()
+      render(
+        <DirectoryBrowser
+          entries={mockEntries}
+          currentPath=""
+          onNavigate={vi.fn()}
+          onEdit={onEdit}
+          onDelete={vi.fn()}
+          isLoading={false}
+          canEdit={true}
+        />,
+      )
+
+      fireEvent.click(screen.getByText('Edit'))
+      expect(onEdit).toHaveBeenCalledWith('file.py')
+    })
+
+    it('calls onDelete when delete button is clicked and confirmed', () => {
+      const onDelete = vi.fn()
+      vi.spyOn(window, 'confirm').mockReturnValue(true)
+
+      render(
+        <DirectoryBrowser
+          entries={mockEntries}
+          currentPath=""
+          onNavigate={vi.fn()}
+          onEdit={vi.fn()}
+          onDelete={onDelete}
+          isLoading={false}
+          canEdit={true}
+        />,
+      )
+
+      fireEvent.click(screen.getByText('Delete'))
+      expect(window.confirm).toHaveBeenCalledWith('Delete "file.py"?')
+      expect(onDelete).toHaveBeenCalledWith('file.py')
+    })
+
+    it('does not call onDelete when delete is cancelled', () => {
+      const onDelete = vi.fn()
+      vi.spyOn(window, 'confirm').mockReturnValue(false)
+
+      render(
+        <DirectoryBrowser
+          entries={mockEntries}
+          currentPath=""
+          onNavigate={vi.fn()}
+          onEdit={vi.fn()}
+          onDelete={onDelete}
+          isLoading={false}
+          canEdit={true}
+        />,
+      )
+
+      fireEvent.click(screen.getByText('Delete'))
+      expect(onDelete).not.toHaveBeenCalled()
+    })
+  })
 })

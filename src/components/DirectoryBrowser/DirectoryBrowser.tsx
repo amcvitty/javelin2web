@@ -7,16 +7,22 @@ interface DirectoryBrowserProps {
   entries: DirectoryEntryType[]
   currentPath: string
   onNavigate: (path: string) => void
+  onEdit?: (path: string) => void
+  onDelete?: (path: string) => void
   isLoading: boolean
   error?: string | null
+  canEdit?: boolean
 }
 
 export function DirectoryBrowser({
   entries,
   currentPath,
   onNavigate,
+  onEdit,
+  onDelete,
   isLoading,
   error,
+  canEdit = false,
 }: DirectoryBrowserProps) {
   const handleEntryClick = (entry: DirectoryEntryType) => {
     onNavigate(entry.path)
@@ -44,11 +50,19 @@ export function DirectoryBrowser({
         <thead>
           <tr>
             <th className={styles.header}>Name</th>
+            {canEdit && <th className={styles.headerActions}>Actions</th>}
           </tr>
         </thead>
         <tbody>
           {entries.map((entry) => (
-            <DirectoryEntry key={entry.path} entry={entry} onClick={handleEntryClick} />
+            <DirectoryEntry
+              key={entry.path}
+              entry={entry}
+              onClick={handleEntryClick}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              canEdit={canEdit}
+            />
           ))}
         </tbody>
       </table>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { putObject } from './api/client'
+import { deleteObject, putObject } from './api/client'
 import { DirectoryBrowser } from './components/DirectoryBrowser'
 import { FileViewer } from './components/FileViewer'
 import { Layout } from './components/Layout'
@@ -28,6 +28,7 @@ function App() {
     entries,
     isLoading: keysLoading,
     error: keysError,
+    refetch: refetchKeys,
   } = useKeys(selectedSubdb, directoryPath)
 
   // Fetch file content if viewing a file
@@ -95,8 +96,28 @@ function App() {
     setSelectedSubdb(subdb)
   }, [])
 
+  const handleEditFromBrowser = useCallback(
+    (filePath: string) => {
+      navigate(filePath)
+    },
+    [navigate],
+  )
+
+  const handleDeleteFromBrowser = useCallback(
+    async (filePath: string) => {
+      try {
+        await deleteObject(filePath, selectedSubdb)
+        refetchKeys()
+      } catch (err) {
+        alert(err instanceof Error ? err.message : 'Failed to delete')
+      }
+    },
+    [selectedSubdb, refetchKeys],
+  )
+
   // Determine if viewing file or directory
   const isViewingFile = filePath !== null
+  const canEdit = !!import.meta.env.VITE_JWT
 
   return (
     <Layout
@@ -124,15 +145,18 @@ function App() {
           error={fileError}
           onClose={handleCloseFile}
           onSave={handleSaveFile}
-          canEdit={!!import.meta.env.VITE_JWT}
+          canEdit={canEdit}
         />
       ) : (
         <DirectoryBrowser
           entries={entries}
           currentPath={path}
           onNavigate={handleNavigate}
+          onEdit={handleEditFromBrowser}
+          onDelete={handleDeleteFromBrowser}
           isLoading={keysLoading}
           error={keysError}
+          canEdit={canEdit}
         />
       )}
     </Layout>

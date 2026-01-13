@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, getKeys, getObject, getSubdbs, putObject } from './client'
+import { ApiError, deleteObject, getKeys, getObject, getSubdbs, putObject } from './client'
 
 // Mock fetch globally
 const mockFetch = vi.fn()
@@ -151,6 +151,55 @@ describe('API Client', () => {
         expect(error).toBeInstanceOf(ApiError)
         expect((error as ApiError).status).toBe(403)
         expect((error as ApiError).message).toBe('Permission denied')
+      }
+    })
+  })
+
+  describe('deleteObject', () => {
+    it('throws error when no auth token', async () => {
+      vi.stubEnv('VITE_JWT', '')
+
+      await expect(deleteObject('test.py', 'prod')).rejects.toThrow(ApiError)
+      await expect(deleteObject('test.py', 'prod')).rejects.toThrow('Authentication required')
+    })
+
+    it('sends DELETE request with auth header', async () => {
+      vi.stubEnv('VITE_JWT', 'test-token')
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        status: 204,
+      })
+
+      await deleteObject('test.py', 'prod')
+
+      expect(mockFetch).toHaveBeenCalledWith(
+        '/api/databases/sourcedb/objects/test.py?subdb=prod',
+        expect.objectContaining({
+          method: 'DELETE',
+          headers: expect.objectContaining({
+            Authorization: 'Bearer test-token',
+          }),
+        }),
+      )
+    })
+
+    it('handles API errors', async () => {
+      vi.stubEnv('VITE_JWT', 'test-token')
+
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 404,
+        text: () => Promise.resolve(JSON.stringify({ detail: 'Object not found' })),
+      })
+
+      try {
+        await deleteObject('nonexistent.py', 'prod')
+        expect.fail('Should have thrown')
+      } catch (error) {
+        expect(error).toBeInstanceOf(ApiError)
+        expect((error as ApiError).status).toBe(404)
+        expect((error as ApiError).message).toBe('Object not found')
       }
     })
   })
