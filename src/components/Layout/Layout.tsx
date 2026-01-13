@@ -8,24 +8,47 @@ interface LayoutProps {
   currentPath: string
   onBack: () => void
   onUp: () => void
+  onNavigate: (path: string) => void
   username?: string | null
 }
 
-function Breadcrumb({ path }: { path: string }) {
-  if (!path) return <span className={styles.breadcrumb}>sourcedb</span>
+interface BreadcrumbProps {
+  path: string
+  onNavigate: (path: string) => void
+}
 
+function Breadcrumb({ path, onNavigate }: BreadcrumbProps) {
   const segments = path.split('/').filter(Boolean)
-  // Build cumulative paths for unique keys
+
+  // Build array of { segment, cumulativePath } for rendering
+  const breadcrumbItems: Array<{ segment: string; path: string }> = []
   let cumulativePath = ''
+  for (const segment of segments) {
+    cumulativePath += `${segment}/`
+    breadcrumbItems.push({ segment, path: cumulativePath })
+  }
+
   return (
     <span className={styles.breadcrumb}>
-      <span className={styles.breadcrumbSegment}>sourcedb</span>
-      {segments.map((segment) => {
-        cumulativePath += `${segment}/`
+      <button type="button" className={styles.breadcrumbLink} onClick={() => onNavigate('')}>
+        sourcedb
+      </button>
+      {breadcrumbItems.map((item, index) => {
+        const isLast = index === breadcrumbItems.length - 1
         return (
-          <span key={cumulativePath}>
+          <span key={item.path}>
             <span className={styles.breadcrumbSeparator}>/</span>
-            <span className={styles.breadcrumbSegment}>{segment}</span>
+            {isLast ? (
+              <span className={styles.breadcrumbSegment}>{item.segment}</span>
+            ) : (
+              <button
+                type="button"
+                className={styles.breadcrumbLink}
+                onClick={() => onNavigate(item.path)}
+              >
+                {item.segment}
+              </button>
+            )}
           </span>
         )
       })}
@@ -33,7 +56,15 @@ function Breadcrumb({ path }: { path: string }) {
   )
 }
 
-export function Layout({ children, header, currentPath, onBack, onUp, username }: LayoutProps) {
+export function Layout({
+  children,
+  header,
+  currentPath,
+  onBack,
+  onUp,
+  onNavigate,
+  username,
+}: LayoutProps) {
   return (
     <div className={styles.container}>
       <header className={styles.header}>
@@ -55,7 +86,7 @@ export function Layout({ children, header, currentPath, onBack, onUp, username }
             Up
           </Button>
         </div>
-        <Breadcrumb path={currentPath} />
+        <Breadcrumb path={currentPath} onNavigate={onNavigate} />
       </nav>
 
       <main className={styles.main}>{children}</main>

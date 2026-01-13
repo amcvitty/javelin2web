@@ -154,6 +154,7 @@ function App() {
       currentPath={path}
       onBack={handleBack}
       onUp={handleUp}
+      onNavigate={handleNavigate}
       username={username}
       header={
         <SubdbSelector
