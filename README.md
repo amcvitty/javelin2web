@@ -1,73 +1,41 @@
-# React + TypeScript + Vite
+# DartDB Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A web UI for browsing DartDB databases as a filesystem tree. The primary use case is browsing SourceDB, a DartDB database containing Python source files and Jupyter notebooks.
 
-Currently, two official plugins are available:
+## Background
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+**Dart** is a platform for interactive Python development. **DartDB** is its key/value database with a REST API, where objects are stored under hierarchical filesystem-like paths (e.g. `rates/pricing/model.py`). Key features of DartDB:
 
-## React Compiler
+- **SubDBs** - overlay branches (like git branches). When reading, you specify a search order (e.g. `["dev", "prod"]`) and the first match wins.
+- **Temporal versioning** - every update creates a new version with `valid_from`/`valid_to` timestamps, enabling time-travel queries.
+- **Permissions** - unix-style read/write access per group per path subtree.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+See `PLAN 1 - file browser.md` for the original design and `DARTDB_UI_GUIDE.md` for the full API reference.
 
-## Expanding the ESLint configuration
+## Important files
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+| File | Description |
+|------|-------------|
+| `openapi.json` | Full OpenAPI spec for the DartDB REST API |
+| `DARTDB_UI_GUIDE.md` | API endpoints reference and UI patterns |
+| `PLAN 1 - file browser.md` | Original design doc with domain concepts |
+| `src/api/client.ts` | API client wrapping all DartDB REST calls |
+| `src/types/api.ts` | TypeScript types matching the API responses |
+| `src/App.tsx` | Main app with routing between directory browser and file viewer |
+| `src/components/DirectoryBrowser/` | Directory listing with breadcrumbs, sorting, size/date columns |
+| `src/components/FileViewer/` | File content display with syntax highlighting and metadata |
+| `src/components/FileHistory/` | Version history timeline with navigation |
+| `src/components/SubdbSelector/` | SubDB (branch) picker |
+| `src/hooks/` | Data fetching hooks: `useKeys`, `useObject`, `useSubdbs`, `useObjectHistory` |
+| `src/utils/` | Path manipulation, sorting, JWT utilities |
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Local development
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm install
+npm run dev          # Start dev server with HMR
+npm run check        # Lint + format check + tests
+npm run build        # Type-check and production build
+npm run test         # Run tests once
+npm run test:watch   # Run tests in watch mode
 ```
